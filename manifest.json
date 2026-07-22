@@ -1,15 +1,20 @@
 {
   "manifest_version": 3,
-  "name": "HTML Extractor",
-  "version": "1.0",
-
-  "permissions": [],
-
+  "name": "HTML Scraper",
+  "version": "1.0.0",
+  "description": "Adds a checkbox to each matching item on the page and lets you export the checked ones.",
+  "permissions": ["storage", "activeTab", "scripting", "downloads"],
+  "host_permissions": ["<all_urls>"],
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"],
+      "css": ["content.css"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Item Checkbox Scraper"
+  }
 }
