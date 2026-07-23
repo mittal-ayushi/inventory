@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@google/genai": "^2.13.0",
+    "@openrouter/sdk": "^1.0.12",
+    "openai": "^6.48.0"
+  },
+  "allowScripts": {
+    "@google/genai@2.13.0": true,
+    "@openrouter/sdk@1.0.12": true,
+    "openai@6.48.0": true
+  }
+}
