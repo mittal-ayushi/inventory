@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "HTML Scraper",
+  "name": "Smart Web Scraper",
   "version": "1.0.0",
-  "description": "Adds a checkbox to each matching item on the page and lets you export the checked ones.",
+  "description": "A smart web scraper for inventory/listings etc.",
   "permissions": ["storage", "activeTab", "scripting", "downloads"],
   "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker" : "background.js"
+  },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
@@ -15,6 +18,6 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Item Checkbox Scraper"
+    "default_title": "Smart Web Scraper"
   }
 }

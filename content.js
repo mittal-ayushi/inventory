@@ -1,12 +1,11 @@
 //This will vary
-const TARGET_SELECTOR = 'a.recommend-aplus-auto-log';
-
-
+// const TARGET_SELECTOR = ''; 
 const STORAGE_KEY = "ics_checked_items";
 const PROCESSED_ATTR = "data-ics-processed";
 const ID_ATTR = "data-ics-id";
+const SELECTOR_KEY = "ics_target_selector";
+let TARGET_SELECTOR = null
 
-// Simple stable hash of an item's text, used as its identity across re-renders
 function hashText(str) {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -84,12 +83,53 @@ async function injectCheckbox(el) {
   el.insertBefore(wrapper, el.firstChild);
 }
 
-function scanForItems() {
+function scanForItems() { 
+  if (!TARGET_SELECTOR) return;
   document.querySelectorAll(TARGET_SELECTOR).forEach(injectCheckbox);
 }
 
-// Initial scan
-scanForItems();
+function cleanupInjectedCheckboxes() {
+  document.querySelectorAll(".ics-checkbox-wrapper").forEach((w) => w.remove());
+  document.querySelectorAll(`[${PROCESSED_ATTR}]`).forEach((el) => {
+    el.removeAttribute(PROCESSED_ATTR);
+    el.removeAttribute(ID_ATTR);
+    el.classList.remove("ics-item-checked");
+  });
+}
+
+async function loadSelectorAndScan() {
+  const result = await chrome.storage.local.get(SELECTOR_KEY);
+  TARGET_SELECTOR = result[SELECTOR_KEY] || null;
+  if (TARGET_SELECTOR) scanForItems();
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local") return;
+
+  if (changes[SELECTOR_KEY]) {
+    cleanupInjectedCheckboxes();
+    TARGET_SELECTOR = changes[SELECTOR_KEY].newValue || null;
+    if (TARGET_SELECTOR) scanForItems();
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type !== "ICS_SELECT_ALL") return;
+  if (!TARGET_SELECTOR) return;
+
+  document.querySelectorAll(TARGET_SELECTOR).forEach((el) => {
+    const checkbox = el.querySelector(".ics-checkbox");
+    if (checkbox && !checkbox.checked) {
+      checkbox.checked = true;
+      const id = el.getAttribute(ID_ATTR);
+      onCheckboxChange(el, id, checkbox);
+    }
+  });
+
+  sendResponse({ ok: true });
+});
+
+loadSelectorAndScan();
 
 const observer = new MutationObserver(() => {
   scanForItems();

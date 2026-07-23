@@ -1,11 +1,14 @@
-const API_KEY = "sk-hc-v1-f2cfe3b79e9a473087801b2833bfa43306a3f3ccbf894239b9f49d4e973ef7cb";
+// This has all the AI part... Direct import was not working with extension.
+
+
 const BASE_URL = "https://ai.hackclub.com/proxy/v1";
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type !== "GET_SELECTOR") return;
+chrome.runtime.onMessage.addListener((
+    message, sender, sendResponse) => {
+        if (message.type !== "GET_SELECTOR") return;
 
-  (async () => {
-    try {
+        (async() => {
+            try {
       const response = await fetch(`${BASE_URL}/chat/completions`, {
         method: "POST",
         headers: {
@@ -13,8 +16,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           Authorization: `Bearer ${API_KEY}`,
         },
         body: JSON.stringify({
-          model: "openai/gpt-5.6-sol-pro",
-          max_tokens: 150,
+          model: "deepseek/deepseek-v4-pro",
+          max_tokens: 350,
           messages: [
             {
               role: "system",
@@ -32,11 +35,9 @@ Do not include markdown. Do not explain your reasoning. Do not return anything e
           ],
         }),
       });
-
-      if (!response.ok) {
-        throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+    if (!response.ok) {
+        throw new Error(`API error: ${response.status} ${response.statusText}`);
       }
-
       const data = await response.json();
       const code = data.choices[0].message.content;
       sendResponse({ ok: true, code });
@@ -44,6 +45,6 @@ Do not include markdown. Do not explain your reasoning. Do not return anything e
       sendResponse({ ok: false, error: err.message });
     }
   })();
-
-  return true;
-});
+return true;
+    }
+    );
