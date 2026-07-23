@@ -1,5 +1,5 @@
 
-const TARGET_SELECTOR = 'div[class="bLCLBY nr15la"]';
+const TARGET_SELECTOR = 'a.recommend-aplus-auto-log';
 const STORAGE_KEY = "ics_checked_items";
 const PROCESSED_ATTR = "data-ics-processed";
 const ID_ATTR = "data-ics-id";
