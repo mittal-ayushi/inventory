@@ -1,6 +1,6 @@
 // This has all the AI part... Direct import was not working with extension.
 
-
+const API_KEY = "sk-hc-v1-f2cfe3b79e9a473087801b2833bfa43306a3f3ccbf894239b9f49d4e973ef7cb"; //need to set env
 const BASE_URL = "https://ai.hackclub.com/proxy/v1";
 
 chrome.runtime.onMessage.addListener((
@@ -17,7 +17,7 @@ chrome.runtime.onMessage.addListener((
         },
         body: JSON.stringify({
           model: "deepseek/deepseek-v4-pro",
-          max_tokens: 350,
+          max_tokens: 10000,
           messages: [
             {
               role: "system",

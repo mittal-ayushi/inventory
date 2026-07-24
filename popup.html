@@ -1,37 +1,22 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <link rel="stylesheet" href="style.css">
   <meta charset="UTF-8" />
-  <style>
-    body {
-      width: 320px;
-      font-family: -apple-system, Arial, sans-serif;
-      padding: 12px;
-    }
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 10px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    li {
-      font-size: 12px;
-      padding: 6px 2px;
-    }
-
-  </style>
 </head>
 <body>
-  <h1>Checked Items</h1>
+  <h1>Smart Web Scraper</h1>
+  <h4> A chrome extension to scrape inventory/listing data</h4>
   <div id="count">0 items checked</div>
   <ul id="list"></ul>
   <button id="run">Run</button>
   <p id="status"></p>
+  <h4> PLEASE REFRESH THE PAGE IF YOU DO NOT SEE CHECKBOXES AFTER "DONE" IS SHOWN</h4>
   <button id="exportJson">Export as JSON</button>
   <button id="exportCsv">Export as CSV</button>
   <button id="clearAll">Clear All</button>
   <button id = "selectAll">Select All</button>
+  <button id = "downloadImg">Download Images/Files Etc</button>
   <script src="popup.js"></script>
 </body>
 </html>

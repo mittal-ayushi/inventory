@@ -103,7 +103,7 @@ async function loadSelectorAndScan() {
   if (TARGET_SELECTOR) scanForItems();
 }
 
-chrome.storage.onChanged.addListener((changes, area) => {
+chrome.storage.onChanged.addListener((changes, area) =>{
   if (area !== "local") return;
 
   if (changes[SELECTOR_KEY]) {
@@ -111,7 +111,22 @@ chrome.storage.onChanged.addListener((changes, area) => {
     TARGET_SELECTOR = changes[SELECTOR_KEY].newValue || null;
     if (TARGET_SELECTOR) scanForItems();
   }
+
+  // bug fix 
+  if (changes[STORAGE_KEY]) {
+    const items = changes[STORAGE_KEY].newValue || {};
+    document.querySelectorAll(`[${ID_ATTR}]`).forEach((el) => {
+      const id = el.getAttribute(ID_ATTR);
+      const checkbox = el.querySelector(".ics-checkbox");
+      if (!checkbox) return;
+
+      const isChecked = Boolean(items[id]);
+      checkbox.checked = isChecked;
+      el.classList.toggle("ics-item-checked", isChecked);
+    });
+  }
 });
+
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type !== "ICS_SELECT_ALL") return;

@@ -1,8 +1,7 @@
 const STORAGE_KEY = "ics_checked_items";
 const SELECTOR_KEY = "ics_target_selector"
-
 const MAX_TEXT = 50;
-const MIN_REPEAT = 3
+const MIN_REPEAT = 3;
 
 function download(filename, content, mime) {
   const blob = new Blob([content], { type: mime });
@@ -127,6 +126,9 @@ function extractselector(code) {
   return match ? match[1] : null;
 }
 
+const runBtn = document.getElementById("run");
+const status = document.getElementById("status");
+
 runBtn.addEventListener("click", async () => {
   status.textContent = "Scanning...";
 
@@ -166,7 +168,6 @@ runBtn.addEventListener("click", async () => {
 });
 
 
-
 document.getElementById("exportJson").addEventListener("click", async () => {
   const items = await render();
   download("checked-items.json", JSON.stringify(items, null, 2), "application/json");
@@ -183,6 +184,12 @@ document.getElementById("clearAll").addEventListener("click", async () => {
 });
 
 document.getElementById("selectAll").addEventListener("click", async () => {
+  const [tab] = await chrome.tabs.query({active:true, currentWindow:true});
+  await chrome.tabs.sendMessage(tab.id,{type : "ICS_SELECT_ALL"});
+  render();
+});
+
+document.getElementById("downloadImg").addEventListener("click", async () => {
   const [tab] = await chrome.tabs.query({active:true, cureentwindow:true});
   await chrome.tabs.sendMessage(tab.id,{type : "ICS_SELECT_ALL"});
   render();
