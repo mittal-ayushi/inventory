@@ -3,7 +3,7 @@
   "name": "Smart Web Scraper",
   "version": "1.0.0",
   "description": "A smart web scraper for inventory/listings etc.",
-  "permissions": ["storage", "activeTab", "scripting", "downloads"],
+  "permissions": ["storage", "activeTab", "scripting", "downloads","tabs"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker" : "background.js"

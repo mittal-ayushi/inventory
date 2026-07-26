@@ -15,11 +15,25 @@ function hashText(str) {
   return "ics_" + Math.abs(hash) + "_" + str.length;
 }
 
+function findItemLink(el) {
+  // Prefer a link whose own text/area overlaps the item, skip our own checkbox wrapper
+  const candidates = [...el.querySelectorAll("a[href]")].filter(
+    (a) => !a.closest(".ics-checkbox-wrapper")
+  );
+  if (!candidates.length) return null;
+  try {
+    return new URL(candidates[0].getAttribute("href"), location.href).href;
+  } catch {
+    return null;
+  }
+}
+
 function extractItemData(el) {
   return {
     text: el.innerText.trim().replace(/\s+/g, " ").slice(0, 500),
     html: el.innerHTML.slice(0, 2000),
     url: location.href,
+    link: findItemLink(el),
     scrapedAt: new Date().toISOString(),
   };
 }
@@ -57,7 +71,6 @@ async function injectCheckbox(el) {
   const id = hashText(el.innerText.trim());
   el.setAttribute(ID_ATTR, id);
 
-  // Ensure we can position the checkbox relative to the item
   const computedPosition = window.getComputedStyle(el).position;
   if (computedPosition === "static") {
     el.style.position = "relative";

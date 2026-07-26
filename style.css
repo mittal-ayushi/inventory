@@ -1,17 +1,50 @@
 body {
-      width: 320px;
+      width: 400px;
+      background-color: beige;
       font-family: -apple-system, Arial, sans-serif;
       padding: 12px;
+      border: 4px black;
 }
+
+h4 {
+    color: #444
+}
+#count {
+  border: 2px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
 ul {
       list-style: none;
       padding: 0;
-      margin: 0 0 10px;
+      margin: 1 1 10px;
       max-height: 220px;
       overflow-y: auto;
+      background-color: rgb(195, 180, 160);
 }
 li {
       font-size: 12px;
       padding: 6px 2px;
+      margin-bottom: 3px;
+      border-bottom: 1px black;
 }
 
+button {
+    margin: 2px;
+    background-color: greenyellow;
+    color: black;
+}
+#run {
+    margin: 3px;
+    background-color: lime;
+    color: black;
+    font-style: bold;
+    font-size: 16px;
+    border-radius: 8px;
+}
+#status {
+    font-style: italic;
+}

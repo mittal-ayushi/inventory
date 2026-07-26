@@ -3,6 +3,10 @@ const SELECTOR_KEY = "ics_target_selector"
 const MAX_TEXT = 50;
 const MIN_REPEAT = 3;
 
+document.getElementById("deepScrape").addEventListener("click", () => {
+    window.location.href = "deepscrape.html";
+});
+
 function download(filename, content, mime) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -188,11 +192,9 @@ document.getElementById("selectAll").addEventListener("click", async () => {
   await chrome.tabs.sendMessage(tab.id,{type : "ICS_SELECT_ALL"});
   render();
 });
-
-document.getElementById("downloadImg").addEventListener("click", async () => {
-  const [tab] = await chrome.tabs.query({active:true, cureentwindow:true});
-  await chrome.tabs.sendMessage(tab.id,{type : "ICS_SELECT_ALL"});
-  render();
+document.getElementById("deepScrape").addEventListener("click", () => {
+    window.location.href = "deepScrape.html";
 });
 
+// I dont know how to make download image workk
 render();
