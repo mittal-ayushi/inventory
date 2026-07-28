@@ -28,15 +28,13 @@ async function render() {
     const statusSpan = document.createElement("span");
     statusSpan.className = "ics-item-status";
 
-    const hasBeenScraped = Boolean(
-      data.images || data.files || data.videos || data.description || data.reviews
-    );
+    const hasBeenScraped = Boolean(data.images || data.files || data.videos);
 
     let statusText;
     if (hasBeenScraped) {
       statusText = "Scraped";
     } else if (data.link) {
-      statusText = "🔗 Ready";
+      statusText = "Ready";
     } else {
       statusText = "No link found";
     }
@@ -55,41 +53,7 @@ function getSelectedFields() {
     images: document.getElementById("images").checked,
     files: document.getElementById("files").checked,
     videos: document.getElementById("videos").checked,
-    description: document.getElementById("descripton").checked,
-    reviews: document.getElementById("reviews").checked,
   };
-}
-
-function download(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  chrome.downloads.download({ url, filename, saveAs: true });
-}
-
-function toCsv(items, fields) {
-  const headers = ["id", "text", "url", "link", "scrapedAt"];
-  if (fields.images) headers.push("images");
-  if (fields.files) headers.push("files");
-  if (fields.videos) headers.push("videos");
-  if (fields.description) headers.push("description");
-  if (fields.reviews) headers.push("reviews");
-
-  const rows = [headers];
-  for (const [id, data] of Object.entries(items)) {
-    const row = [id, data.text || "", data.url || "", data.link || "", data.scrapedAt || ""];
-    if (fields.images) row.push((data.images || []).join(" | "));
-    if (fields.files) row.push((data.files || []).join(" | "));
-    if (fields.videos) row.push((data.videos || []).join(" | "));
-    if (fields.description) row.push(data.description || "");
-    if (fields.reviews) row.push((data.reviews || []).join(" | "));
-    rows.push(row);
-  }
-
-  return rows
-    .map((row) =>
-      row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
-    )
-    .join("\n");
 }
 
 function extractSkeletonForDetailPage(maxText, minRepeat) {
@@ -157,12 +121,10 @@ function parseDetailSelectorsResponse(code) {
     return {
       container: parsed.container || null,
       gallery: parsed.gallery || null,
-      description: parsed.description || null,
-      reviews: parsed.reviews || null,
     };
   } catch (err) {
-    console.error("Could not parse selectors from AI");
-    return { container: null, gallery: null, description: null, reviews: null };
+    console.error("Could not parse detail selectors from AI:", code, err);
+    return { container: null, gallery: null };
   }
 }
 
@@ -174,19 +136,21 @@ async function getDetailSelectorsForTab(tabId) {
   });
 
   const response = await chrome.runtime.sendMessage({
-    type: "GET_DETAIL_SELECTORS",
+    type: "GET_DETAILS",
     skeleton,
   });
 
   if (!response || !response.ok) {
-    console.error("GET_DETAIL_SELECTORS failed:", response && response.error);
-    return { container: null, gallery: null, description: null, reviews: null };
+    console.error("GET_DETAILS failed:", response && response.error);
+    return { container: null, gallery: null };
   }
 
   return parseDetailSelectorsResponse(response.code);
 }
 
 
+// Injected into each opened detail-page tab. Must be fully self-contained.
+// `selectors` comes from the AI (container/gallery), each may be null.
 function deepScrapeDetailPage(fields, selectors) {
   function absUrl(src) {
     try {
@@ -219,16 +183,21 @@ function deepScrapeDetailPage(fields, selectors) {
   const data = {};
 
   if (fields.images) {
+    const isRealPhoto = (src) => src && !/\.svg(\?|#|$)/i.test(src) && !src.startsWith("data:image/svg");
     const galleryRoot = safeQuery(container, selectors && selectors.gallery);
     const imgSource = galleryRoot ? [galleryRoot] : [container];
     let images = [];
     for (const root of imgSource) {
       images.push(
-        ...[...root.querySelectorAll("img")].map((img) => img.currentSrc || img.src).filter(Boolean)
+        ...[...root.querySelectorAll("img")]
+          .map((img) => img.currentSrc || img.src)
+          .filter(isRealPhoto)
       );
     }
     if (!images.length && container !== document) {
-      images = [...document.querySelectorAll("img")].map((img) => img.currentSrc || img.src).filter(Boolean);
+      images = [...document.querySelectorAll("img")]
+        .map((img) => img.currentSrc || img.src)
+        .filter(isRealPhoto);
     }
     data.images = dedupe(images.map(absUrl)).slice(0, 30);
   }
@@ -252,40 +221,18 @@ function deepScrapeDetailPage(fields, selectors) {
     data.videos = dedupe([...direct, ...embedded].map(absUrl));
   }
 
-  if (fields.description) {
-    let descEl =
-      safeQuery(container, selectors && selectors.description) ||
-      container.querySelector('[class*="description" i], [id*="description" i], [class*="product-detail" i]');
-    if (!descEl) {
-      const candidates = [...container.querySelectorAll("p, div, section")].filter(
-        (el) => el.children.length === 0 && el.innerText && el.innerText.trim().length > 40
-      );
-      candidates.sort((a, b) => b.innerText.length - a.innerText.length);
-      descEl = candidates[0];
-    }
-    data.description = descEl
-      ? descEl.innerText.trim().replace(/\s+/g, " ").slice(0, 1500)
-      : "";
-  }
-
-  if (fields.reviews) {
-    let reviewEls = safeQueryAll(container, selectors && selectors.reviews);
-    if (!reviewEls.length) {
-      reviewEls = safeQueryAll(container, '[class*="review" i], [class*="rating" i]');
-    }
-    data.reviews = reviewEls
-      .map((r) => r.innerText.trim().replace(/\s+/g, " "))
-      .filter(Boolean)
-      .slice(0, 30);
-  }
-
   return data;
 }
-async function fetchImageAsJpegBlob(url, quality = 0.92) { //converting all imgs to jpeg
+async function fetchImageAsJpegBlob(url, quality = 0.92) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Fetch failed (${res.status}) for ${url}`);
   const srcBlob = await res.blob();
-  const bitmap = await createImageBitmap(srcBlob);
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(srcBlob);
+  } catch (err) {
+    throw new Error(`Could not decode image (unsupported/corrupt format) at ${url}`);
+  }
 
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
@@ -308,20 +255,18 @@ function sanitizeForFilename(str) {
   return String(str).replace(/[^a-z0-9_-]/gi, "_").slice(0, 60);
 }
 
-async function convertAndDownloadImages(id, imageUrls, onProgress) {
+async function convertImagesIntoZip(zip, id, imageUrls, onProgress) {
   let saved = 0;
+  const folder = zip.folder("deep-scrape-images").folder(sanitizeForFilename(id));
+
   for (let i = 0; i < imageUrls.length; i++) {
     const url = imageUrls[i];
     try {
       const jpegBlob = await fetchImageAsJpegBlob(url);
-      const objectUrl = URL.createObjectURL(jpegBlob);
-      const filename = `deep-scrape-images/${sanitizeForFilename(id)}_${i + 1}.jpg`;
-
-      await chrome.downloads.download({ url: objectUrl, filename, saveAs: false });
+      folder.file(`${i + 1}.jpg`, jpegBlob);
       saved++;
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
     } catch (err) {
-      console.error("Image conversion/download failed for", url, err);
+      console.error("Image conversion failed for", url, err);
     }
     if (onProgress) onProgress(i + 1, imageUrls.length, saved);
   }
@@ -391,12 +336,14 @@ document.getElementById("run").addEventListener("click", async () => {
 
   if (!entries.length) {
     status.textContent =
-      "None of your checked items have a stored link.";
+      "None of your checked items have a stored link";
     return;
   }
 
   let done = 0;
   let failed = 0;
+  let totalImagesSaved = 0;
+  const zip = fields.images ? new JSZip() : null;
 
   for (const [id, data] of entries) {
     status.textContent = `Visiting ${done + failed + 1}/${entries.length}: ${data.link} (asking AI for page regions...)`;
@@ -406,9 +353,10 @@ document.getElementById("run").addEventListener("click", async () => {
       await chrome.storage.local.set({ [STORAGE_KEY]: stored });
 
       if (fields.images && extra.images && extra.images.length) {
-        await convertAndDownloadImages(id, extra.images, (n, total, saved) => {
-          status.textContent = `Item ${done + failed + 1}/${entries.length} — converting image ${n}/${total} to JPEG (${saved} saved)`;
+        const saved = await convertImagesIntoZip(zip, id, extra.images, (n, total, savedSoFar) => {
+          status.textContent = `Item ${done + failed + 1}/${entries.length} — converting image ${n}/${total} to JPEG (${savedSoFar} saved)`;
         });
+        totalImagesSaved += saved;
       }
 
       done++;
@@ -418,14 +366,22 @@ document.getElementById("run").addEventListener("click", async () => {
     }
   }
 
-  status.textContent = `Done. Deep scraped ${done} item(s)${failed ? `, ${failed} failed` : ""}.`;
-  render();
-});
+  if (fields.images && totalImagesSaved > 0) {
+    status.textContent = `Zipping ${totalImagesSaved} image(s)...`;
+    const zipBlob = await zip.generateAsync({ type: "blob" });
+    const zipUrl = URL.createObjectURL(zipBlob);
+    chrome.downloads.download({ url: zipUrl, filename: "deep-scrape-images.zip", saveAs: false }, () => {
+      if (chrome.runtime.lastError) {
+        console.error("Zip download failed:", chrome.runtime.lastError.message);
+      }
+      setTimeout(() => URL.revokeObjectURL(zipUrl), 30000);
+    });
+  }
 
-document.getElementById("exportCsv").addEventListener("click", async () => {
-  const items = await render();
-  const fields = getSelectedFields();
-  download("deep-scraped-items.csv", toCsv(items, fields), "text/csv");
+  status.textContent = `Done. Deep scraped ${done} item(s)${failed ? `, ${failed} failed` : ""}${
+    fields.images ? `, ${totalImagesSaved} image(s) zipped` : ""
+  }.`;
+  render();
 });
 
 render();
