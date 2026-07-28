@@ -1,50 +1,79 @@
 body {
-      width: 400px;
-      background-color: beige;
-      font-family: -apple-system, Arial, sans-serif;
-      padding: 12px;
-      border: 4px black;
+    width: 400px;
+    background-color: #F7F1E5;
+    font-family: -apple-system, Arial, sans-serif;
+    padding: 12px;
 }
 
 h4 {
-    color: #444
+    color: #5C4033;
 }
+
 #count {
-  border: 2px;
-  padding: 6px 8px;
-  font-size: 12px;
-  font-weight: bold;
-  margin-bottom: 8px;
+    border: 2px solid #CDB79E;
+    background-color: #FDF8F2;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #5C4033;
 }
 
 ul {
-      list-style: none;
-      padding: 0;
-      margin: 1 1 10px;
-      max-height: 220px;
-      overflow-y: auto;
-      background-color: rgb(195, 180, 160);
+    list-style: none;
+    padding: 0;
+    margin: 1px 1px 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    background-color: #E7D7C1;
+    border-radius: 6px;
 }
+
 li {
-      font-size: 12px;
-      padding: 6px 2px;
-      margin-bottom: 3px;
-      border-bottom: 1px black;
+    font-size: 12px;
+    padding: 6px 2px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #C4A484;
+    color: #4A3527;
 }
 
 button {
     margin: 2px;
-    background-color: greenyellow;
-    color: black;
+    background-color: #A67C52;
+    color: white;
+    border: 1px solid #7A5A43;
+    border-radius: 6px;
 }
+
+button:hover {
+    background-color: #8C6848;
+}
+
 #run {
     margin: 3px;
-    background-color: lime;
-    color: black;
-    font-style: bold;
+    background-color: #6F4E37;
+    color: white;
+    font-weight: bold;
     font-size: 16px;
+    border: none;
     border-radius: 8px;
 }
+
+#run:hover {
+    background-color: #5C4033;
+}
+
 #status {
     font-style: italic;
+    color: #7A5A43;
+}
+
+#deepScrape {
+    margin: 3px;
+    background-color: #6F4E37;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
 }
